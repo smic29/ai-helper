@@ -1,0 +1,57 @@
+#!/bin/bash
+set -e
+
+# Prefer AI_HELPER_HOME if set, else default to script dir
+if [ -n "$AI_HELPER_HOME" ]; then
+  BASE_DIR="$AI_HELPER_HOME"
+else
+  BASE_DIR="$(dirname "$(dirname "$(realpath "$0")")")"
+fi
+
+TEMPLATE_DIR="$BASE_DIR/templates"
+
+COMMAND=$1
+TARGET_BRANCH=${2:-origin/main}
+
+show_help() {
+  cat <<EOF
+ai-helper - developer productivity helper
+
+Usage:
+  ai-helper <command> [options]
+
+Commands:
+  pr-review [branch]   Generate a PR review prompt (default branch: origin/main)
+  help                 Show this help message
+
+Examples:
+  ai-helper pr-review              # diff vs origin/main
+  ai-helper pr-review develop      # diff vs develop
+EOF
+}
+
+case "$COMMAND" in
+  pr-review)
+    if [ ! -f "$TEMPLATE_DIR/pr_review.md" ]; then
+      echo "[ai-helper] Error: template not found at $TEMPLATE_DIR/pr_review.md"
+      exit 1
+    fi
+
+    DIFF=$(git diff $TARGET_BRANCH...HEAD)
+    TEMPLATE=$(cat "$TEMPLATE_DIR/pr_review.md")
+
+    # substitute {{DIFF}} with actual diff
+    PROMPT="${TEMPLATE//\{\{DIFF\}\}/$DIFF}"
+
+    echo "$PROMPT" | pbcopy
+    echo "[ai-helper] PR review prompt copied to clipboard (diff vs $TARGET_BRANCH)"
+    ;;
+  help|"")
+    show_help
+    ;;
+  *)
+    echo "[ai-helper] Unknown command: $COMMAND"
+    show_help
+    exit 1
+    ;;
+esac

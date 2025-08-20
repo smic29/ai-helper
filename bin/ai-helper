@@ -1,0 +1,32 @@
+cat > bin/ai-helper <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+
+CMD="${1:-help}"
+shift || true
+
+case "$CMD" in
+  pr-review)
+    # Ensure we're inside a git repo where this is called
+    if ! git rev-parse --show-toplevel >/dev/null 2>&1; then
+      echo "Error: run this inside a Git repository."
+      exit 1
+    fi
+    "$(dirname "$0")/../scripts/pr.sh" "$@"
+    ;;
+  help|--help|-h)
+    echo "Usage:"
+    echo "  ai-helper pr-review [base_branch=staging] [\"PR title\"]"
+    echo
+    echo "Examples:"
+    echo "  ai-helper pr-review"
+    echo "  ai-helper pr-review main \"feat: [CT-69] add payment flow\""
+    ;;
+  *)
+    echo "Unknown command: $CMD"
+    echo "Try: ai-helper help"
+    exit 1
+    ;;
+esac
+EOF
+chmod +x bin/ai-helper
