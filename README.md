@@ -8,7 +8,9 @@ Tiny CLI to generate AI-ready prompts from any Git repo.
    ```bash
    git clone git@github.com:your-org/ai-helper.git ~/ai-helper
    ```
-2. Add the bin/ folder to your shell PATH (zsh example):
+2. Run `make install` or `sudo make install`
+    
+    Or if you prefer manually doing stuff, add the bin/ folder to your shell PATH (zsh example):
     ```bash
     echo 'export PATH="$HOME/ai-helper/bin:$PATH"' >> ~/.zshrc
     source ~/.zshrc
